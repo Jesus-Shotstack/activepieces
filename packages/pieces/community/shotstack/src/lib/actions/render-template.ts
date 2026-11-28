@@ -44,7 +44,7 @@ export const renderTemplate = createAction({
           disabled: false,
           options: [...templates]
             .sort((a, b) => String(b.updated ?? b.created).localeCompare(String(a.updated ?? a.created)))
-            .map((t) => ({ label: t.name, value: t.id })),
+            .map((t) => ({ label: t.name || t.id, value: t.id })),
         };
       },
     }),

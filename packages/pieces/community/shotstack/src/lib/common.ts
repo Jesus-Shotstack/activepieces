@@ -20,6 +20,7 @@ async function send<T>({ connection, method, path, body }: RequestParams): Promi
       url: baseUrl(connection.environment) + path,
       headers: headers(connection.api_key),
       body,
+      timeout: REQUEST_TIMEOUT_MS,
     }),
   );
   if (error instanceof HttpError) {
@@ -222,7 +223,13 @@ async function startGeneration({
   wait?: boolean;
 }): Promise<GenerationSummary> {
   const { status, body: job } = await send<GenerationJob>({ connection, method: HttpMethod.POST, path: '/generate', body });
-  if (wait === false || (status === 200 && job.status === 'done')) {
+  if (wait === false) {
+    return generationSummary(job);
+  }
+  if (job.status === 'failed') {
+    throw new ShotstackError({ message: `Generation${job.id ? ` ${job.id}` : ''} failed: ${errorText(job.error)}` });
+  }
+  if (status === 200 && job.status === 'done') {
     return generationSummary(job);
   }
   if (!job.id) {
@@ -232,7 +239,12 @@ async function startGeneration({
 }
 
 function generationSummary(job: GenerationJob): GenerationSummary {
-  return { id: null, url: null, error: null, ...job };
+  return {
+    id: job.id ?? null,
+    status: job.status ?? null,
+    url: job.url ?? null,
+    error: job.error ? errorText(job.error) : null,
+  };
 }
 
 async function listModels({ connection }: { connection: ShotstackConnection }): Promise<GenerationModel[]> {
@@ -334,7 +346,6 @@ const renderWait = Property.Checkbox({
 
 export const shotstackApi = {
   baseUrl,
-  headers,
   send,
   request,
   errorText,
@@ -357,6 +368,7 @@ export const shotstackApi = {
 
 const VERSION = '0.0.1';
 const POLL_MS = 3_000;
+const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_WAIT_MS = 480_000;
 const NO_DETAILS = 'no details';
 
@@ -392,7 +404,7 @@ type MergeField = { find: string; replace: unknown };
 
 type GenerationJob = { id?: string; status: string; url?: string; error?: unknown };
 
-type GenerationSummary = { id: string | null; status: string; url: string | null; error: unknown };
+type GenerationSummary = { id: string | null; status: string | null; url: string | null; error: string | null };
 
 type GenerationModel = { model?: string; name?: string; type?: string; available?: boolean };
 

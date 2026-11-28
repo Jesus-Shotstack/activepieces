@@ -11,7 +11,7 @@ export const listGenerationModels = createAction({
   audience: 'both',
   aiMetadata: {
     description:
-      "List the AI generation models this Shotstack account can use, with each model's type (image, video or audio), availability and the JSON Schema of the options it accepts. Call before Generate Asset or Quote Generation so the model and options you send exist. Safe to retry.",
+      'List the AI generation models this Shotstack account can use and the options each one accepts. Call before Generate Asset or Quote Generation so the model and options you send exist. Safe to retry.',
     idempotent: true,
   },
   props: {},

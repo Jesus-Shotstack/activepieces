@@ -17,7 +17,7 @@ export const getRenderStatus = createAction({
   props: {
     render_id: Property.ShortText({
       displayName: 'Render ID',
-      description: 'The ID a Render From JSON or Render Template step returned.',
+      description: 'The ID a Render From JSON or Render Template step returned, for example 4a37ef85-b4d1-4b4a-90be-6515290c5091.',
       required: true,
     }),
     wait: Property.Checkbox({
