@@ -40,7 +40,7 @@ export const generationProps = {
       }
       const options = models
         .flatMap((m) =>
-          m.model && m.available !== false && (!asset_type || m.type === asset_type)
+          m.model && m.available === true && (!asset_type || m.type === asset_type)
             ? [{ label: m.name || m.model, value: m.model }]
             : [],
         )
